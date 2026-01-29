@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Choose Your Envelope</title>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      align-items: center;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #7a0000, #ff9900);
+      font-family: Arial, sans-serif;
+      color: gold;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+      box-sizing: border-box;
+      
+    }
+
+    h2 {
+      text-align: center;
+      margin: 20px 0 30px;
+    }
+
+    /* ===== ENVELOPE GRID ===== */
+
+    .env-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      justify-items: center;
+    }
+
+    .env {
+      width: 140px;
+      height: 220px;
+      border: 3px solid gold;
+      border-radius: 16px;
+      background: #b30000;
+      cursor: pointer;
+      animation: float 3s ease-in-out infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .env img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .env.selected {
+      box-shadow: 0 0 25px gold;
+      transform: scale(1.1);
+      animation: none;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== ACTION BUTTON ===== */
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0 40px;
+    }
+
+    #nextBtn {
+      background: gold;
+      color: #900;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px 36px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b8860b;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #nextBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #b8860b;
+    }
+
+    #nextBtn:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #b8860b;
+    }
+
+    /* ===== RESPONSIVE ===== */
+
+    @media (max-width: 900px) {
+      .env-container {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .env {
+        width: 120px;
+        height: 190px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .env-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .env {
+        width: 95px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="page">
+  <div class="page">
+
+    <!-- 🔤 Language-controlled title -->
+    <h2 id="titleChoose"></h2>
+
+    <!-- ENVELOPE GRID -->
+    <div class="env-container">
+      <div class="env" onclick="selectEnv(this, 'env1.png')"><img src="env1.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env2.png')"><img src="env2.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env3.png')"><img src="env3.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env4.png')"><img src="env4.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env5.png')"><img src="env5.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env6.png')"><img src="env6.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env7.png')"><img src="env7.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env8.png')"><img src="env8.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env9.png')"><img src="env9.png"></div>
+      <div class="env" onclick="selectEnv(this, 'env10.png')"><img src="env10.png"></div>
+    </div>
+
+    <div class="action-row">
+      <!-- 🔤 Language-controlled button -->
+      <button id="nextBtn" onclick="goNext()"></button>
+    </div>
+
+  </div>
+
+  <!-- ✅ Shared language file -->
+  <script src="lang.js"></script>
+
+  <!-- ✅ Page logic ONLY -->
+  <script>
+    let selectedEnv = null;
+
+    function selectEnv(el, file) {
+      document.querySelectorAll(".env").forEach(e =>
+        e.classList.remove("selected")
+      );
+      el.classList.add("selected");
+      selectedEnv = file;
+    }
+
+    function goNext() {
+      if (!selectedEnv) {
+        alert("Please choose an envelope!");
+        return;
+      }
+
+      localStorage.setItem("envDesign", selectedEnv);
+      window.location.href = "create.html";
+    }
+  </script>
+</div>
+</body>
+
+</html>

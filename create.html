@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Create Your Red Packet</title>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      background: linear-gradient(to bottom, #7a0000, #ff9900);
+      font-family: Arial, sans-serif;
+      color: gold;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 20px auto;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    input,
+    textarea {
+      width: 90%;
+      margin: 8px auto;
+      display: block;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+    }
+
+    textarea {
+      height: 90px;
+      resize: none;
+    }
+
+    .env-preview {
+      width: 160px;
+      border-radius: 12px;
+      border: 3px solid gold;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    #counter {
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .photo-circle {
+      width: 140px;
+      height: 140px;
+      margin: 20px auto;
+      border-radius: 50%;
+      border: 3px solid gold;
+      background: #b30000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .photo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    button {
+      margin-top: 15px;
+      background: gold;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .gap {
+      height: 20px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 420px;
+      /* mobile friendly */
+      padding: 16px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2 id="createTitle"></h2>
+
+    <img id="envShow" class="env-preview" />
+
+    <div class="gap"></div>
+
+    <div id="writeWishTitle"></div>
+
+    <textarea id="wish"></textarea>
+    <div id="counter">0 / 150 words</div>
+
+    <div class="gap"></div>
+
+    <label id="photoLabel"></label>
+    <input type="file" id="photo" accept="image/*" />
+
+    <div class="photo-circle">
+      <img id="previewImg" />
+    </div>
+
+    <p id="previewText"></p>
+
+    <button id="generateBtn" onclick="generate()"></button>
+  </div>
+
+  <!-- ✅ Shared language file -->
+  <script src="lang.js"></script>
+
+  <script>
+    const envShow = document.getElementById("envShow");
+    const wishInput = document.getElementById("wish");
+    const photoInput = document.getElementById("photo");
+    const previewImg = document.getElementById("previewImg");
+    const previewText = document.getElementById("previewText");
+    const counter = document.getElementById("counter");
+
+    /* Load chosen envelope */
+    const envFile = localStorage.getItem("envDesign");
+    if (envFile) envShow.src = envFile;
+
+    /* Word counter */
+    wishInput.addEventListener("input", () => {
+      previewText.innerText = wishInput.value;
+      limitWords();
+    });
+
+    function limitWords() {
+      const words = wishInput.value.trim()
+        ? wishInput.value.trim().split(/\s+/)
+        : [];
+
+      const count = words.length;
+      counter.textContent = `${count} / 150 words`;
+
+      counter.style.color =
+        count >= 150 ? "red" :
+          count >= 100 ? "orange" :
+            "gold";
+
+      if (count > 150) {
+        wishInput.value = words.slice(0, 150).join(" ");
+        previewText.innerText = wishInput.value;
+      }
+    }
+
+    /* Photo preview */
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+
+      if (
+        file.type === "image/heic" ||
+        file.name.toLowerCase().endsWith(".heic")
+      ) {
+        alert("HEIC photos are not supported. Please convert to JPG or PNG.");
+        photoInput.value = "";
+        previewImg.src = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        previewImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* Generate and go next */
+    function generate() {
+      if (!wishInput.value.trim()) {
+        alert("Please write a wish!");
+        return;
+      }
+
+      if (!previewImg.src) {
+        alert("Please add a photo!");
+        return;
+      }
+
+      localStorage.setItem("wishText", wishInput.value);
+      localStorage.setItem("wishImg", previewImg.src);
+
+      window.location.href = "open.html";
+    }
+  </script>
+
+
+</body>
+
+</html>

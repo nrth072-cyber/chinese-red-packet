@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Your Red Packet</title>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: radial-gradient(circle at center, #300 0%, #000 70%);
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ===== STAGE ===== */
+    #stage {
+      position: relative;
+      width: 260px;
+      height: 420px;
+    }
+
+    /* ===== ENVELOPE ===== */
+    #env {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      z-index: 3;
+      transition: opacity .4s ease;
+    }
+
+    #env.opened {
+      opacity: 0.9;
+    }
+
+    #env img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ===== MESSAGE ===== */
+    #message {
+      position: absolute;
+      width: 220px;
+      height: auto;
+      top: 90px;
+      left: 20px;
+      z-index: 6;
+      /* 🔥 higher than envelope */
+      opacity: 0;
+      text-align: center;
+      transition: transform 0.8s ease, opacity 0.5s ease;
+    }
+
+
+    #message.show {
+      opacity: 1;
+      transform: translateY(-60px);
+    }
+
+    /* ===== PHOTO CIRCLE ===== */
+    .photo-circle {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      border: 3px solid gold;
+      background: radial-gradient(circle, #ffd700, #b8860b);
+      overflow: hidden;
+      transform: scale(.6);
+      opacity: 0;
+    }
+
+    .photo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-circle.show {
+      animation: popOut .6s ease-out forwards;
+    }
+
+    @keyframes popOut {
+      0% {
+        transform: scale(.6);
+        opacity: 0;
+      }
+
+      60% {
+        transform: scale(1.15);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    #message p {
+      color: #8b0000;
+      background: rgba(255, 240, 200, 0.85);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ===== SHAKE ===== */
+    @keyframes shake {
+      0% {
+        transform: rotate(0);
+      }
+
+      25% {
+        transform: rotate(4deg);
+      }
+
+      50% {
+        transform: rotate(-4deg);
+      }
+
+      75% {
+        transform: rotate(4deg);
+      }
+
+      100% {
+        transform: rotate(0);
+      }
+    }
+
+    /* ===== DOWNLOAD ===== */
+    #downloadArea {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    #downloadText {
+      display: none;
+      background: linear-gradient(135deg, gold, #ffcc00);
+      color: #8b0000;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hint {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      color: gold;
+      opacity: .85;
+    }
+
+    #watermark {
+      margin-top: 10px;
+      font-size: 10px;
+      color: rgba(255, 215, 0, .6);
+    }
+
+    @media (max-width: 600px) {
+      #stage {
+        transform: scale(1.15);
+      }
+    }
+
+    .firework {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle, #ffd700, #ff8c00);
+      border-radius: 50%;
+      z-index: 99999;
+      pointer-events: none;
+      animation: pop 2.5s ease-out forwards;
+      filter: drop-shadow(0 0 6px gold);
+    }
+
+    @keyframes pop {
+      from {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+
+      to {
+        transform: translate(var(--x), var(--y)) scale(0.2);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+    <div id="recordArea">
+
+      <div id="stage">
+        <div id="env" onclick="openEnvelope()">
+          <img id="envImg">
+        </div>
+
+        <div id="message">
+          <div class="photo-circle">
+            <img id="userImg">
+          </div>
+          <p id="userText"></p>
+        </div>
+      </div>
+
+      <div id="downloadArea">
+        <button id="downloadText">⬇️ Download</button>
+        <div id="downloadHint" class="hint">Tap to save</div>
+        <div id="watermark">Created with ❤️ by Ren</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const env = document.getElementById("env");
+    const message = document.getElementById("message");
+    const photo = document.querySelector(".photo-circle");
+    const envImg = document.getElementById("envImg");
+    const userImg = document.getElementById("userImg");
+    const userText = document.getElementById("userText");
+   
+
+    envImg.src = localStorage.getItem("envDesign");
+    userImg.src = localStorage.getItem("wishImg");
+    userText.innerText = localStorage.getItem("wishText");
+
+    let opened = false;
+
+    function openEnvelope() {
+      if (opened) return;
+      opened = true;
+
+      env.style.animation = "shake .6s";
+      env.classList.add("opened");
+
+      setTimeout(() => {
+        message.style.opacity = "1";
+        message.style.transform = "translate(120%, -120px)";
+
+        document.querySelector(".photo-circle")?.classList.add("show");
+
+        fireworks(); // 🔥 AFTER message appears
+      }, 600);
+
+      downloadText.style.display = "inline-block";
+      downloadHint.style.display = "block";
+    }
+    function fireworks() {
+      const stage = document.getElementById("stage");
+      const rect = stage.getBoundingClientRect();
+
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 3;
+
+      for (let i = 0; i < 50; i++) {
+        const fw = document.createElement("div");
+        fw.className = "firework";
+
+        fw.style.left = cx + "px";
+        fw.style.top = cy + "px";
+
+        fw.style.setProperty("--x", (Math.random() * 260 - 130) + "px");
+        fw.style.setProperty("--y", (Math.random() * 260 - 130) + "px");
+
+        document.body.appendChild(fw);
+        setTimeout(() => fw.remove(), 2600);
+      }
+    }
+  </script>
+  <script src="lang.js"></script>
+  <script>
+
+  const lang = localStorage.getItem("wishLang") || "en";
+  const t = LANG_TEXT[lang] || LANG_TEXT.en;
+
+  const downloadText = document.getElementById("downloadText");
+  const downloadHint = document.getElementById("downloadHint");
+
+  if (downloadText) downloadText.innerText = t.download;
+  if (downloadHint) downloadHint.innerText = t.tapSave;
+  
+</script>
+
+
+
+</body>
+
+</html>
